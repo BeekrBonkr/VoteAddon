@@ -1,0 +1,62 @@
+# ============================================================
+# MBedwars_VoteAddon - per-arena voting for match start / kick
+# ============================================================
+
+# How long votes stay open before failing (in seconds)
+vote-duration-seconds: 20
+
+start-vote:
+  # 0.66 = 66% of current arena players must vote YES
+  required-yes-percent: 0.66
+
+  # How the addon forces the arena to start when the vote passes.
+  # %arena% is replaced with the current arena name (e.g. Archway-4s)
+  start-command: "bw debug 13 %arena%"
+
+  # Only players with this permission can START a /vote start
+  require-permission-to-start: true
+  permission: "mbedwarsvote.start"
+
+kick-vote:
+  # 0.75 = 75% of current arena players must vote YES to kick
+  required-yes-percent: 0.75
+
+  # If false, anyone in the arena can START a /vote kick
+  require-permission-to-start: false
+  permission: "mbedwarsvote.kick.start"
+
+ui:
+  # Register a LobbyItemHandler with this id.
+  # Add an item to /MBedwars/lobby-hotbar.yml and set handler: 'vote_menu'
+  lobby-hotbar-handler-id: "vote_menu"
+
+  gui:
+    title: "&8Vote"
+    kick-title: "&8Vote Kick"
+
+messages:
+  prefix: "&7[&bVote&7]&r "
+  no-arena: "&cYou must be inside an arena to use this."
+  only-lobby: "&cYou can only do that in the waiting lobby."
+  only-running-or-lobby: "&cYou can only do that while the arena is in the lobby or running."
+  need-two-teams: "&cNeed players on 2+ teams to vote."
+  already-running: "&cA vote is already running in this arena."
+  vote-cancelled: "&eVote cancelled: &7%reason%"
+  vote-expired: "&cVote failed: &7time ran out."
+  vote-passed-start: "&aVote passed! &7Starting the match..."
+  vote-passed-kick: "&aVote passed! &7Kicking &f%target%&7..."
+
+  start-begin: "&e%player% started a vote to &astart the match&e."
+  kick-begin: "&e%player% started a vote to &ckick &f%target%&e."
+
+  you-voted-yes: "&aYou voted YES."
+  you-voted-no: "&cYou voted NO."
+  not-allowed: "&cYou don't have permission to do that."
+  target-not-found: "&cThat player isn't in your arena."
+  cannot-kick-self: "&cYou can't start a kick vote on yourself."
+  no-vote: "&cThere is no active vote in this arena."
+
+actionbar:
+  enabled: true
+  # How often to refresh the actionbar status (ticks). 20 ticks = 1 second.
+  refresh-ticks: 20

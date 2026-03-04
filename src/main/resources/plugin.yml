@@ -1,0 +1,17 @@
+name: MBedwars_VoteAddon
+version: ${version}
+main: com.slg.mbedwarsvote.VoteAddonPlugin
+api-version: '1.20'
+depend: [MBedwars]
+commands:
+  vote:
+    description: Start a vote to start a match, or vote to kick someone.
+    usage: /vote <start|kick|yes|no>
+    aliases: [v]
+permissions:
+  mbedwarsvote.start:
+    description: Allows a player to initiate /vote start
+    default: op
+  mbedwarsvote.kick.start:
+    description: Allows a player to initiate /vote kick (only used if enabled in config)
+    default: true
