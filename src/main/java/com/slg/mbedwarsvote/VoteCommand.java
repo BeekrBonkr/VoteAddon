@@ -46,6 +46,10 @@ public final class VoteCommand implements CommandExecutor, TabCompleter {
         final String sub = args[0].toLowerCase(Locale.ROOT);
 
         switch (sub) {
+            case "menu" -> {
+                voteMenu.openMain(player, arena);
+                return true;
+            }
             case "start" -> {
                 voteManager.requestStartVote(player, arena);
                 return true;
@@ -89,7 +93,7 @@ public final class VoteCommand implements CommandExecutor, TabCompleter {
         final Arena arena = GameAPI.get().getArenaByPlayer(player);
 
         if (args.length == 1) {
-            return filter(args[0], List.of("start", "kick", "yes", "no"));
+            return filter(args[0], List.of("menu", "start", "kick", "yes", "no"));
         }
 
         if (args.length == 2 && "kick".equalsIgnoreCase(args[0])) {

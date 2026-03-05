@@ -6,7 +6,7 @@ depend: [MBedwars]
 commands:
   vote:
     description: Start a vote to start a match, or vote to kick someone.
-    usage: /vote <start|kick|yes|no>
+    usage: /vote <menu|start|kick|yes|no>
     aliases: [v]
 permissions:
   mbedwarsvote.start:
