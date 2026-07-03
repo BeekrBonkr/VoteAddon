@@ -38,12 +38,7 @@ public final class VoteCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (args.length == 0) {
-            voteMenu.openMain(player, arena);
-            return true;
-        }
-
-        final String sub = args[0].toLowerCase(Locale.ROOT);
+        final String sub = args.length == 0 ? "menu" : args[0].toLowerCase(Locale.ROOT);
 
         switch (sub) {
             case "menu" -> {

@@ -60,3 +60,10 @@ actionbar:
   enabled: true
   # How often to refresh the actionbar status (ticks). 20 ticks = 1 second.
   refresh-ticks: 20
+
+spam-protection:
+  # Minimum time (in milliseconds) a player must wait between /vote actions
+  # (start, kick, yes, no - including menu clicks). Prevents a player from
+  # flooding the arena chat by spam-clicking or spam-running the command.
+  # Set to 0 to disable.
+  cooldown-millis: 500

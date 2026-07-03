@@ -17,6 +17,7 @@ public final class VoteManager {
 
     private final VoteAddonPlugin plugin;
     private final Map<String, ActiveVote> activeVotes = new HashMap<>();
+    private final Map<UUID, Long> lastActionMillis = new HashMap<>();
 
     public VoteManager(VoteAddonPlugin plugin) {
         this.plugin = plugin;
@@ -39,6 +40,8 @@ public final class VoteManager {
     }
 
     public void requestStartVote(Player initiator, Arena arena) {
+        if (isOnCooldown(initiator)) return;
+
         if (arena == null) {
             msg(initiator, cfg("messages.no-arena"));
             return;
@@ -74,6 +77,8 @@ public final class VoteManager {
     }
 
     public void requestKickVote(Player initiator, Arena arena, Player target) {
+        if (isOnCooldown(initiator)) return;
+
         if (arena == null) {
             msg(initiator, cfg("messages.no-arena"));
             return;
@@ -118,6 +123,8 @@ public final class VoteManager {
     }
 
     public void castVote(Player voter, boolean yes) {
+        if (isOnCooldown(voter)) return;
+
         final Arena arena = GameAPI.get().getArenaByPlayer(voter);
         if (arena == null) {
             msg(voter, cfg("messages.no-arena"));
@@ -386,6 +393,27 @@ public final class VoteManager {
 
     private void msg(Player player, String legacyMessage) {
         player.sendMessage(TextUtil.colorize(legacy(prefix() + legacyMessage)));
+    }
+
+    /**
+     * Debounces rapid-fire /vote actions (spam-clicking the menu or command) so a single
+     * player can't flood the arena with repeated vote-status broadcasts.
+     */
+    private boolean isOnCooldown(Player player) {
+        final int cooldownMillis = plugin.getAddonConfig().getInt("spam-protection.cooldown-millis", 500);
+        if (cooldownMillis <= 0) return false;
+
+        final UUID id = player.getUniqueId();
+        final long now = System.currentTimeMillis();
+
+        synchronized (this) {
+            final Long last = lastActionMillis.get(id);
+            if (last != null && now - last < cooldownMillis) {
+                return true;
+            }
+            lastActionMillis.put(id, now);
+        }
+        return false;
     }
 
     private String prefix() {
