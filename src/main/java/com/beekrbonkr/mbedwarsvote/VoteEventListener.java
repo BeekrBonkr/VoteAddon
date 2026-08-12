@@ -1,4 +1,4 @@
-package com.slg.mbedwarsvote;
+package com.beekrbonkr.mbedwarsvote;
 
 import de.marcely.bedwars.api.event.arena.ArenaRegenerationStartEvent;
 import de.marcely.bedwars.api.event.arena.ArenaStatusChangeEvent;

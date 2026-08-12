@@ -1,4 +1,4 @@
-package com.slg.mbedwarsvote;
+package com.beekrbonkr.mbedwarsvote;
 
 import de.marcely.bedwars.api.BedwarsAddon;
 import org.bukkit.configuration.file.FileConfiguration;
