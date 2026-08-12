@@ -1,7 +1,8 @@
 name: MBedwars_VoteAddon
 version: ${version}
-main: com.slg.mbedwarsvote.VoteAddonPlugin
+main: com.beekrbonkr.mbedwarsvote.VoteAddonPlugin
 api-version: '1.20'
+author: BeekrBonkr
 depend: [MBedwars]
 commands:
   vote:

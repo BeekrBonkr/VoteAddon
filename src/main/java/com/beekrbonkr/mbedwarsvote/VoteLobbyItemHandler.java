@@ -1,4 +1,4 @@
-package com.slg.mbedwarsvote;
+package com.beekrbonkr.mbedwarsvote;
 
 import de.marcely.bedwars.api.arena.Arena;
 import de.marcely.bedwars.api.game.lobby.LobbyItem;

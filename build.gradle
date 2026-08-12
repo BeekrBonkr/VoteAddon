@@ -2,7 +2,7 @@ plugins {
     id 'java'
 }
 
-group = 'com.slg'
+group = 'com.beekrbonkr'
 version = '1.0.3'
 
 java {

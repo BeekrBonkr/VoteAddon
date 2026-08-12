@@ -1,4 +1,4 @@
-package com.slg.mbedwarsvote;
+package com.beekrbonkr.mbedwarsvote;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
