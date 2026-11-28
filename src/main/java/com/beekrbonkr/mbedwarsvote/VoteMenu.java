@@ -35,7 +35,7 @@ public final class VoteMenu implements Listener {
         final String title = c.getString("ui.gui.title", "&8Vote");
         final Inventory inv = Bukkit.createInventory(new VoteMenuHolder(MenuType.MAIN, arena.getName()), 27, TextUtil.colorize(title));
 
-        final boolean twoTeams = hasAtLeastTwoTeamsWithPlayers(arena);
+        final boolean twoTeams = VoteManager.hasAtLeastTwoTeamsWithPlayers(arena);
 
         // Start vote
         final boolean canStart = arena.getStatus() == ArenaStatus.LOBBY
@@ -94,42 +94,6 @@ public final class VoteMenu implements Listener {
         ));
 
         player.openInventory(inv);
-    }
-
-    private boolean hasAtLeastTwoTeamsWithPlayers(Arena arena) {
-        // Mirror VoteManager's check (reflection-based so we don't hard-depend on a single API method name).
-        try {
-            final var m = arena.getClass().getMethod("getTeamsWithPlayers");
-            final Object res = m.invoke(arena);
-            if (res instanceof java.util.Collection<?> col) {
-                return col.size() >= 2;
-            }
-        } catch (Throwable ignored) {
-        }
-
-        try {
-            final java.util.Set<Object> teams = new java.util.HashSet<>();
-            for (Player p : arena.getPlayers()) {
-                final Object team = tryGetTeamForPlayer(arena, p);
-                if (team != null) teams.add(team);
-                if (teams.size() >= 2) return true;
-            }
-            return teams.size() >= 2;
-        } catch (Throwable ignored) {
-        }
-        return false;
-    }
-
-    private Object tryGetTeamForPlayer(Arena arena, Player p) {
-        final String[] methodNames = {"getTeamByPlayer", "getTeamOfPlayer", "getTeam", "getTeamOf"};
-        for (String name : methodNames) {
-            try {
-                final var m = arena.getClass().getMethod(name, Player.class);
-                return m.invoke(arena, p);
-            } catch (Throwable ignored) {
-            }
-        }
-        return null;
     }
 
     private void openKickSelect(Player player, Arena arena) {

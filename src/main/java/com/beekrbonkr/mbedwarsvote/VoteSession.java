@@ -23,6 +23,11 @@ public final class VoteSession {
 
     private final Map<UUID, Boolean> votes = new HashMap<>();
 
+    // Chat status throttling: when the counts changed but the last chat line is too recent,
+    // the session is marked dirty and the next tick sends one combined update.
+    private long lastStatusBroadcastMillis;
+    private boolean statusDirty;
+
     VoteSession(Arena arena, Type type, UUID initiator, UUID kickTarget, int totalPlayersAtStart, int requiredYes, int secondsRemaining) {
         this.arena = arena;
         this.type = type;
@@ -65,8 +70,27 @@ public final class VoteSession {
         secondsRemaining = Math.max(0, secondsRemaining - 1);
     }
 
-    public void setVote(UUID voter, boolean yes) {
-        votes.put(voter, yes);
+    /** Records a vote. Returns false if the player had already cast this exact vote. */
+    public boolean setVote(UUID voter, boolean yes) {
+        final Boolean previous = votes.put(voter, yes);
+        return previous == null || previous != yes;
+    }
+
+    public long getLastStatusBroadcastMillis() {
+        return lastStatusBroadcastMillis;
+    }
+
+    public void markStatusBroadcast(long nowMillis) {
+        lastStatusBroadcastMillis = nowMillis;
+        statusDirty = false;
+    }
+
+    public boolean isStatusDirty() {
+        return statusDirty;
+    }
+
+    public void markStatusDirty() {
+        statusDirty = true;
     }
 
     public Boolean getVote(UUID voter) {

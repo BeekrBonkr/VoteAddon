@@ -88,6 +88,7 @@ vote-menu:
 | `actionbar.enabled` | `true` | Show the vote status in the action bar |
 | `actionbar.refresh-ticks` | `20` | Reserved. The action bar currently refreshes once a second regardless. |
 | `spam-protection.cooldown-millis` | `500` | Minimum time between vote actions per player, including menu clicks. `0` disables it. |
+| `spam-protection.status-broadcast-interval-millis` | `1000` | Minimum time between vote status lines in an arena's chat. Votes inside the window are folded into one update. `0` disables it. |
 
 ## How votes work
 

@@ -145,15 +145,27 @@ public final class VoteManager {
             return;
         }
 
-        // Record vote
+        // Record vote. Repeating the same vote changes nothing, so only the voter hears about it.
+        final boolean changed;
         synchronized (this) {
-            session.setVote(voter.getUniqueId(), yes);
+            changed = session.setVote(voter.getUniqueId(), yes);
+        }
+        if (!changed) {
+            msg(voter, plugin.getAddonConfig().getString("messages.already-voted", "&7You already voted %vote%&7.")
+                    .replace("%vote%", yes ? "&aYES" : "&cNO"));
+            return;
         }
 
         msg(voter, yes ? cfg("messages.you-voted-yes") : cfg("messages.you-voted-no"));
 
-        // Broadcast updated status + buttons
-        broadcastStatus(session, true);
+        // Broadcast updated status + buttons, at most once per interval per arena.
+        // Changes inside the interval are folded into one update sent by the next tick.
+        final int interval = plugin.getAddonConfig().getInt("spam-protection.status-broadcast-interval-millis", 1000);
+        if (System.currentTimeMillis() - session.getLastStatusBroadcastMillis() >= interval) {
+            broadcastStatus(session, true);
+        } else {
+            session.markStatusDirty();
+        }
 
         // Check for pass
         evaluate(session);
@@ -264,6 +276,11 @@ public final class VoteManager {
             }
         }
 
+        // Chat status held back by the broadcast throttle
+        if (session.isStatusDirty()) {
+            broadcastStatus(session, true);
+        }
+
         // Time
         session.decrementSeconds();
         if (session.getSecondsRemaining() <= 0) {
@@ -332,6 +349,8 @@ public final class VoteManager {
         final Arena arena = session.getArena();
         if (arena == null) return;
 
+        session.markStatusBroadcast(System.currentTimeMillis());
+
         final String line = statusLine(session);
         if (includeButtons) {
             broadcastWithButtons(arena, line, false);
@@ -386,8 +405,9 @@ public final class VoteManager {
                 .append(Component.space())
                 .append(TextUtil.clickableButton("[NO]", NamedTextColor.RED, "/vote no", "Vote NO"));
 
+        final Component line = base.append(buttons);
         for (Player p : arena.getPlayers()) {
-            p.sendMessage(base.append(buttons));
+            p.sendMessage(line);
         }
     }
 
@@ -416,6 +436,11 @@ public final class VoteManager {
         return false;
     }
 
+    /** Drops per-player state when a player leaves the server. */
+    public synchronized void forgetPlayer(UUID playerId) {
+        lastActionMillis.remove(playerId);
+    }
+
     private String prefix() {
         return cfg("messages.prefix");
     }
@@ -424,54 +449,9 @@ public final class VoteManager {
         return plugin.getAddonConfig().getString(path, "");
     }
 
-    /**
-     * Returns true if at least 2 distinct teams currently have players.
-     * Implemented defensively via reflection to tolerate small API differences between MBedwars versions.
-     */
-    private boolean hasAtLeastTwoTeamsWithPlayers(Arena arena) {
-        try {
-            // Preferred: Arena#getTeamsWithPlayers()
-            final var m = arena.getClass().getMethod("getTeamsWithPlayers");
-            final Object res = m.invoke(arena);
-            if (res instanceof java.util.Collection<?> col) {
-                return col.size() >= 2;
-            }
-        } catch (Throwable ignored) {
-        }
-
-        try {
-            // Fallback: derive teams by asking the arena for each player's team
-            final java.util.Set<Object> teams = new java.util.HashSet<>();
-            for (Player p : arena.getPlayers()) {
-                final Object team = tryGetTeamForPlayer(arena, p);
-                if (team != null) teams.add(team);
-                if (teams.size() >= 2) return true;
-            }
-            return teams.size() >= 2;
-        } catch (Throwable ignored) {
-        }
-
-        // Last resort: if we cannot determine teams, be conservative and DISALLOW votes
-        // (otherwise we'd allow votes in the exact scenario you're trying to prevent).
-        plugin.getLogger().warning("Could not determine team distribution for arena '" + arena.getName() + "'. Blocking votes.");
-        return false;
-    }
-
-    private Object tryGetTeamForPlayer(Arena arena, Player p) {
-        final String[] methodNames = {
-                "getTeamByPlayer",
-                "getTeamOfPlayer",
-                "getTeam",
-                "getTeamOf"
-        };
-        for (String name : methodNames) {
-            try {
-                final var m = arena.getClass().getMethod(name, Player.class);
-                return m.invoke(arena, p);
-            } catch (Throwable ignored) {
-            }
-        }
-        return null;
+    /** Returns true if at least 2 distinct teams currently have players. */
+    static boolean hasAtLeastTwoTeamsWithPlayers(Arena arena) {
+        return arena.getTeamsWithPlayers().size() >= 2;
     }
 
     private static double clamp01(double v) {

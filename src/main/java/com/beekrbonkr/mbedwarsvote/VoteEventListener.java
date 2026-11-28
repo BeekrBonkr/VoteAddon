@@ -60,6 +60,8 @@ public final class VoteEventListener implements Listener {
 
     @EventHandler
     public void onPlayerQuitServer(PlayerQuitEvent e) {
+        voteManager.forgetPlayer(e.getPlayer().getUniqueId());
+
         // In case MBedwars doesn't fire a quit arena event due to disconnect timing.
         // We'll attempt to cancel any vote in their arena.
         try {

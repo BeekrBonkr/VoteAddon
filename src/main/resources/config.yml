@@ -55,6 +55,7 @@ messages:
   target-not-found: "&cThat player isn't in your arena."
   cannot-kick-self: "&cYou can't start a kick vote on yourself."
   no-vote: "&cThere is no active vote in this arena."
+  already-voted: "&7You already voted %vote%&7."
 
 actionbar:
   enabled: true
@@ -67,3 +68,7 @@ spam-protection:
   # flooding the arena chat by spam-clicking or spam-running the command.
   # Set to 0 to disable.
   cooldown-millis: 500
+
+  # Minimum time (in milliseconds) between vote status lines in an arena's chat.
+  # Votes cast inside this window are folded into one update. Set to 0 to disable.
+  status-broadcast-interval-millis: 1000
