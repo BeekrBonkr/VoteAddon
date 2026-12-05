@@ -1,4 +1,4 @@
-# MBedwars_VoteAddon
+# VoteAddon
 
 <div align="center">
 
